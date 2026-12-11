@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokemon Stats by Type</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    text-align: center;
+    padding: 25px;
+    color: #222;
+  }
+  .chart {
+    background: white;
+    max-width: 800px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 12px;
+  }
+  select {
+    padding: 10px;
+    font-size: 16px;
+  }
+  svg {
+    width: 100%;
+    max-width: 700px;
+  }
+  rect:hover {
+    opacity: 0.7;
+  }
+  a {
+    color: #245ca6;
+  }
+</style>
+</head>
+<body>
+
+<div class="chart">
+  <h1>Average Pokemon Stats by Type</h1>
+  <p>Explore the strengths of the original 151 Pokemon.</p>
+
+  <label for="type">Select a primary type:</label>
+  <select id="type"></select>
+
+  <p id="count">Loading data...</p>
+  <svg viewBox="0 0 700 400" aria-label="Average Pokemon stats bar chart"></svg>
+
+  <p>Hover over a bar to see its average value.</p>
+  <p>Source: <a href="https://github.com/lgreski/pokemonData/blob/master/gen01.csv">Pokemon Generation 1 Dataset</a></p>
+</div>
+
+<script>
+const url = "https://raw.githubusercontent.com/lgreski/pokemonData/master/gen01.csv";
+
+const stats = ["HP", "Attack", "Defense", "Speed"];
+
+const colors = {
+  HP: "#e76f51",
+  Attack: "#e9a23b",
+  Defense: "#457b9d",
+  Speed: "#2a9d8f"
+};
+
+const svg = d3.select("svg");
+
+const x = d3.scaleBand()
+  .domain(stats)
+  .range([70, 670])
+  .padding(0.3);
+
+const y = d3.scaleLinear()
+  .domain([0, 150])
+  .range([340, 30]);
+
+svg.append("g")
+  .attr("transform", "translate(0,340)")
+  .call(d3.axisBottom(x));
+
+svg.append("g")
+  .attr("transform", "translate(70,0)")
+  .call(d3.axisLeft(y));
+
+svg.append("text")
+  .attr("transform", "rotate(-90)")
+  .attr("x", -185)
+  .attr("y", 18)
+  .attr("text-anchor", "middle")
+  .text("Average Stat");
+
+d3.csv(url, d => ({
+  name: d.Name.trim(),
+  type: d.Type1.trim(),
+  HP: +d.HP,
+  Attack: +d.Attack,
+  Defense: +d.Defense,
+  Speed: +d.Speed
+})).then(data => {
+
+  data = data.filter(d =>
+    d.type && stats.every(s => Number.isFinite(d[s]))
+  );
+
+  const types = [...new Set(data.map(d => d.type))].sort();
+
+  d3.select("#type")
+    .selectAll("option")
+    .data(["All", ...types])
+    .join("option")
+    .attr("value", d => d)
+    .text(d => d);
+
+  function update() {
+    const selected = d3.select("#type").property("value");
+
+    const filtered = selected === "All"
+      ? data
+      : data.filter(d => d.type === selected);
+
+    d3.select("#count")
+      .text(filtered.length + " Pokemon included");
+
+    const averages = stats.map(stat => ({
+      stat: stat,
+      value: d3.mean(filtered, d => d[stat])
+    }));
+
+    const bars = svg.selectAll(".bar")
+      .data(averages)
+      .join("rect")
+      .attr("class", "bar")
+      .attr("x", d => x(d.stat))
+      .attr("width", x.bandwidth())
+      .attr("y", d => y(d.value))
+      .attr("height", d => 340 - y(d.value))
+      .attr("fill", d => colors[d.stat]);
+
+    bars.selectAll("title")
+      .data(d => [d])
+      .join("title")
+      .text(d => d.stat + ": " + d.value.toFixed(1));
+
+    svg.selectAll(".value")
+      .data(averages)
+      .join("text")
+      .attr("class", "value")
+      .attr("x", d => x(d.stat) + x.bandwidth() / 2)
+      .attr("y", d => y(d.value) - 8)
+      .attr("text-anchor", "middle")
+      .text(d => d.value.toFixed(1));
+  }
+
+  d3.select("#type").on("change", update);
+
+  update();
+
+}).catch(error => {
+  d3.select("#count").text("Unable to load the dataset.");
+  console.error(error);
+});
+</script>
+
+</body>
+</html>
