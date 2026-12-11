@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pokemon Project Documentation</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  color: #222;
+  line-height: 1.7;
+  padding: 25px;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+}
+img {
+  width: 100%;
+  border: 1px solid #ddd;
+}
+h2 {
+  color: #245ca6;
+}
+a {
+  color: #245ca6;
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Pokemon Stats by Type: Project Documentation</h1>
+
+<p><a href="index.html">View Interactive Visualization</a></p>
+
+<h2>Dataset and Project Goal</h2>
+
+<p>For this project, I used a dataset containing the original 151 Pokemon. I focused on six attributes: name, primary type, HP, attack, defense, and speed. My goal was to explore how average Pokemon stats differ depending on their primary type.</p>
+
+<p>Dataset source:
+<a href="https://github.com/lgreski/pokemonData/blob/master/gen01.csv">Pokemon Generation 1 Dataset</a>.</p>
+
+<h2>Design Process</h2>
+
+<p>I started by sketching a simple bar chart on paper. My initial design included four bars representing the different stats and a dropdown menu for selecting a Pokemon type. I wanted the visualization to be simple and easy to interact with.</p>
+
+<img src="graph%20sketch%20pokemon.jpg" alt="Initial hand-drawn visualization sketch">
+
+<p>The final visualization follows my original sketch, with the addition of colors, numerical labels, and a count of the Pokemon included in each selection.</p>
+
+<h2>Implementation</h2>
+
+<p>The visualization uses JavaScript and D3 to import the CSV dataset, convert the stat values into numbers, and filter out invalid entries. D3 calculates the average values for each selected Pokemon type and updates the bars whenever the dropdown selection changes.</p>
+
+<h2>Design Choices</h2>
+
+<p>A bar chart was chosen because it makes comparing numerical values easy. Each stat has its own consistent color to help users distinguish between categories. The vertical axis starts at zero and maintains the same scale when switching between types, making comparisons more accurate.</p>
+
+<p>The dropdown allows users to explore different Pokemon types without needing multiple charts. Numerical labels and hover information provide additional details, while the simple background keeps the focus on the data.</p>
+
+<h2>Findings: Fire Pokemon</h2>
+
+<img src="Screenshot%20of%20Fire.png" alt="Fire Pokemon average stats">
+
+<p>Fire Pokemon had an average attack of 83.9 and an average speed of 84.0. These were their two strongest stats among the four measured. Their average defense was considerably lower at 62.6.</p>
+
+<h2>Findings: Ice Pokemon</h2>
+
+<img src="Screenshot%20of%20Ice.png" alt="Ice Pokemon average stats">
+
+<p>Ice Pokemon had an average speed of 90.0 and an average HP of 77.5. Compared to Fire Pokemon, Ice Pokemon had higher average HP, defense, and speed, but lower attack.</p>
+
+<p>However, the dataset includes only two primary Ice Pokemon compared to twelve primary Fire Pokemon. This difference in group size is important when interpreting the results.</p>
+
+<h2>Conclusion</h2>
+
+<p>The interactive visualization makes it easier to identify differences between Pokemon types. Using a dropdown and a consistent bar chart allows users to explore these differences without overwhelming them with information.</p>
+
+<h2>Video Demonstration</h2>
+
+<!-- YouTube video will be embedded here. -->
+
+</main>
+</body>
+</html>
